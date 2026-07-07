@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ Surprise! ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ===================== RESET & BASE ===================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #FFF5F5, #FFE8F0, #FFF0DB);
+      color: #3d2c4e;
+    }
+
+    /* ===================== PHASE CONTAINERS ===================== */
+    .phase {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none; opacity: 0;
+      z-index: 1;
+    }
+    .phase.active { pointer-events: all; opacity: 1; transform: scale(1); }
+    .phase.exit { opacity: 0; transform: scale(0.92); }
+
+    /* ===================== ANIMATED BLOB BACKGROUND ===================== */
+    #blob-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    /* ===================== PHASE 1 — GREETING ===================== */
+    #phase1 {
+      z-index: 10;
+      background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 30%, #FFECD2 60%, #FCB69F 100%);
+    }
+    .greeting-text {
+      font-size: clamp(1.6rem, 5vw, 3rem);
+      font-weight: 900;
+      text-align: center;
+      padding: 0 1.5rem;
+      animation: bounceIn 1s cubic-bezier(.34,1.56,.64,1) both;
+      color: #fff;
+      text-shadow: 0 3px 20px rgba(180,60,100,.35), 0 1px 3px rgba(0,0,0,.1);
+      line-height: 1.4;
+    }
+    .greeting-sub {
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      margin-top: 0.5rem;
+      color: rgba(255,255,255,.92);
+      text-shadow: 0 2px 10px rgba(180,60,100,.2);
+      animation: bounceIn 1s 0.3s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .btn-continue {
+      margin-top: 2.5rem;
+      padding: 1rem 2.8rem;
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      border: none; border-radius: 60px;
+      background: #fff;
+      color: #E8577D;
+      animation: bounceIn 1s 0.6s cubic-bezier(.34,1.56,.64,1) both;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(200,60,100,.3), 0 2px 8px rgba(0,0,0,.08);
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-continue::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,150,180,.2) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: shimmer 2.5s 1.5s infinite;
+    }
+    .btn-continue:hover { transform: scale(1.08) translateY(-2px); box-shadow: 0 12px 40px rgba(200,60,100,.4); }
+    .btn-continue:active { transform: scale(0.97); }
+
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.3) translateY(40px); }
+      60% { opacity: 1; transform: scale(1.08) translateY(-8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Floating sparkles */
+    .sparkle {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: floatSparkle linear infinite;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    @keyframes floatSparkle {
+      0% { transform: translateY(100vh) rotate(0deg) scale(0.5); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+
+    /* ===================== PHASE 2 — FOOD CLICKER ===================== */
+    #phase2 {
+      z-index: 10;
+      background: linear-gradient(160deg, #FFECD2 0%, #FCB69F 40%, #FF9A9E 100%);
+    }
+    .game-header {
+      position: absolute; top: 0; left: 0; right: 0;
+      padding: 1.2rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 20;
+      background: rgba(255,255,255,.65);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(255,150,170,.3);
+    }
+    .game-title {
+      position: absolute; top: 5rem; left: 0; right: 0;
+      text-align: center;
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      font-weight: 700;
+      color: #c0392b;
+      z-index: 15;
+      text-shadow: 0 1px 8px rgba(255,255,255,.6);
+    }
+    .timer-display {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 900;
+      color: #E8577D;
+      min-width: 3ch;
+      text-align: center;
+    }
+    .timer-display.urgent { color: #e74c3c; animation: pulse .4s ease infinite alternate; }
+    .score-display {
+      font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+      font-weight: 800;
+      color: #2ecc71;
+    }
+
+    @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+
+    .food-emoji {
+      position: absolute;
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      cursor: pointer;
+      animation: foodAppear 0.35s cubic-bezier(.34,1.56,.64,1) both;
+      transition: transform 0.1s;
+      z-index: 12;
+      user-select: none;
+      -webkit-user-select: none;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,.15));
+    }
+    .food-emoji:hover { transform: scale(1.25); }
+    .food-emoji.popped {
+      animation: foodPop 0.35s ease forwards !important;
+      pointer-events: none;
+    }
+    @keyframes foodAppear {
+      0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes foodPop {
+      0% { transform: scale(1); opacity: 1; }
+      40% { transform: scale(1.5); opacity: 0.8; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .score-popup {
+      position: absolute;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #e74c3c;
+      pointer-events: none;
+      animation: scoreFloat 0.8s ease forwards;
+      z-index: 30;
+      text-shadow: 0 1px 4px rgba(255,255,255,.7);
+    }
+    @keyframes scoreFloat {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(1.3); }
+    }
+
+    /* ===================== PHASE 3 — SURPRISE ===================== */
+    #phase3 {
+      z-index: 10;
+      background: linear-gradient(135deg, #FFDEE9 0%, #FFF5E4 30%, #E8F8F5 60%, #FCE4EC 100%);
+      overflow: hidden;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed; inset: 0; z-index: 50; pointer-events: none;
+    }
+
+    /* ===================== GIFT BOX ===================== */
+    #gift-box-wrapper {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      z-index: 15;
+      pointer-events: none;
+    }
+    #gift-box-wrapper.bounce-in {
+      animation: giftBounceIn 0.6s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+    #gift-box-wrapper.wiggle .gift-box-body {
+      animation: giftWiggle 0.6s ease;
+    }
+    #gift-box-wrapper.wiggle .gift-lid {
+      animation: giftWiggle 0.6s ease;
+    }
+    #gift-box-wrapper.open .gift-lid {
+      animation: lidFlyOff 0.5s ease forwards;
+    }
+    #gift-box-wrapper.shrink {
+      animation: giftShrink 0.5s ease forwards;
+    }
+
+    @keyframes giftBounceIn {
+      0%   { transform: translate(-50%, -50%) scale(0); }
+      70%  { transform: translate(-50%, -50%) scale(1.1); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes giftWiggle {
+      0%   { transform: rotate(0deg); }
+      15%  { transform: rotate(-5deg); }
+      30%  { transform: rotate(5deg); }
+      45%  { transform: rotate(-5deg); }
+      60%  { transform: rotate(5deg); }
+      75%  { transform: rotate(-3deg); }
+      90%  { transform: rotate(3deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes lidFlyOff {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-250px) rotate(25deg); opacity: 0; }
+    }
+    @keyframes giftShrink {
+      0%   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    }
+
+    /* Gift box body */
+    .gift-box-body {
+      width: 200px; height: 180px;
+      background: #FF6B9D;
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 8px 30px rgba(200,60,100,.3);
+    }
+    /* Ribbon vertical */
+    .gift-ribbon-v {
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 16px; height: 100%;
+      background: #FFD93D;
+      border-radius: 2px;
+    }
+    /* Ribbon horizontal */
+    .gift-ribbon-h {
+      position: absolute;
+      top: 50%; left: 0; transform: translateY(-50%);
+      width: 100%; height: 16px;
+      background: #FFD93D;
+      border-radius: 2px;
+    }
+
+    /* Lid */
+    .gift-lid {
+      width: 220px; height: 50px;
+      background: #C77DFF;
+      border-radius: 8px 8px 4px 4px;
+      position: relative;
+      left: -10px;
+      box-shadow: 0 4px 15px rgba(150,60,200,.25);
+      transform-origin: center bottom;
+    }
+    /* Lid ribbon strip */
+    .gift-lid-ribbon {
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 16px; height: 100%;
+      background: #FFD93D;
+      border-radius: 2px;
+    }
+
+    /* Bow */
+    .gift-bow {
+      position: absolute;
+      top: -18px; left: 50%; transform: translateX(-50%);
+      width: 50px; height: 30px;
+    }
+    .gift-bow-left, .gift-bow-right {
+      position: absolute;
+      top: 4px;
+      width: 24px; height: 20px;
+      background: #FFD93D;
+      border-radius: 50% 50% 50% 50%;
+    }
+    .gift-bow-left  { left: 0; transform: rotate(-25deg); }
+    .gift-bow-right { right: 0; transform: rotate(25deg); }
+    .gift-bow-knot {
+      position: absolute;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 14px; height: 14px;
+      background: #F0C020;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    /* Burst items */
+    .burst-item {
+      position: absolute;
+      font-size: 2rem;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 16;
+    }
+    .burst-item.go {
+      animation: burstOut 1s cubic-bezier(.2,0,.3,1) forwards;
+    }
+    @keyframes burstOut {
+      0%   { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+      30%  { opacity: 1; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.2); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--bx) * 1.6), calc(-50% + var(--by) * 1.6 - 40px)) scale(0.6); }
+    }
+
+    /* Raining Photos */
+    .photo-rain-container {
+      position: fixed; inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+    .photo-rain-container.visible { opacity: 1; }
+
+    .falling-photo {
+      position: absolute;
+      top: -200px;
+      width: clamp(70px, 12vw, 120px);
+      height: clamp(90px, 15vw, 150px);
+      object-fit: cover;
+      border-radius: 12px;
+      border: 3px solid rgba(255,255,255,.85);
+      box-shadow: 0 6px 20px rgba(180,80,120,.2);
+      animation: fallDown linear infinite;
+      opacity: 0.88;
+    }
+    @keyframes fallDown {
+      0% { transform: translateY(-200px) rotate(var(--rot-start)); opacity: 0; }
+      5% { opacity: 0.88; }
+      95% { opacity: 0.88; }
+      100% { transform: translateY(calc(100vh + 200px)) rotate(var(--rot-end)); opacity: 0; }
+    }
+
+    /* Message Card */
+    .message-card {
+      position: relative;
+      z-index: 20;
+      max-width: 520px;
+      width: 90%;
+      margin-top: 1rem;
+      padding: 2.5rem 2rem;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      border: 1.5px solid rgba(255,200,210,.5);
+      box-shadow: 0 20px 60px rgba(200,80,120,.12), 0 2px 8px rgba(0,0,0,.05);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .message-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .message-card h2 {
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      font-weight: 900;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #E8577D, #FF9A9E, #C77DFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .message-card p {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      line-height: 1.8;
+      color: #5a3d5c;
+    }
+    .message-card .heart-emoji {
+      display: inline-block;
+      animation: heartBeat 1.2s ease infinite;
+    }
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.25); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.2); }
+      60% { transform: scale(1); }
+    }
+
+    .score-result {
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      color: #E8577D;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Background blob canvas -->
+  <canvas id="blob-canvas"></canvas>
+
+  <!-- ======================== PHASE 1 — GREETING ======================== -->
+  <div id="phase1" class="phase active">
+    <!-- EDIT: greeting message -->
+    <div class="greeting-text">Aloooo Nayyyyyyyyyy, jangan kabur dulu ya... 👀</div>
+    <!-- EDIT: greeting subtitle -->
+    <div class="greeting-sub">Ada sesuatu buat kamu nih~ ✨</div>
+    <button class="btn-continue" onclick="goToPhase2()">Lanjut dong →</button>
+  </div>
+
+  <!-- ======================== PHASE 2 — FOOD CLICKER ======================== -->
+  <div id="phase2" class="phase">
+    <div class="game-header">
+      <div class="timer-display" id="timer">⏱ 20</div>
+      <div class="score-display" id="score">⭐ 0</div>
+    </div>
+    <div class="game-title">Klik makanan favoritmu sebanyak mungkin! 🍽️</div>
+    <div id="food-area" style="position:absolute;inset:0;z-index:11;"></div>
+  </div>
+
+  <!-- ======================== PHASE 3 — SURPRISE ======================== -->
+  <div id="phase3" class="phase">
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ===== GIFT BOX ===== -->
+    <div id="gift-box-wrapper">
+      <!-- Lid -->
+      <div class="gift-lid">
+        <div class="gift-lid-ribbon"></div>
+        <div class="gift-bow">
+          <div class="gift-bow-left"></div>
+          <div class="gift-bow-right"></div>
+          <div class="gift-bow-knot"></div>
+        </div>
+      </div>
+      <!-- Box body -->
+      <div class="gift-box-body">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+      </div>
+      <!-- Burst items (hidden until triggered) -->
+      <div class="burst-item" style="--bx:-120px;--by:-160px; animation-delay:0ms">🍫</div>
+      <div class="burst-item" style="--bx:100px;--by:-180px; animation-delay:30ms">🌸</div>
+      <div class="burst-item" style="--bx:-80px;--by:-200px; animation-delay:60ms">🌺</div>
+      <div class="burst-item" style="--bx:140px;--by:-120px; animation-delay:100ms">💝</div>
+      <div class="burst-item" style="--bx:-160px;--by:-100px; animation-delay:140ms">✨</div>
+      <div class="burst-item" style="--bx:50px;--by:-220px; animation-delay:180ms">🎀</div>
+      <div class="burst-item" style="--bx:-40px;--by:-240px; animation-delay:210ms">💐</div>
+      <div class="burst-item" style="--bx:170px;--by:-80px; animation-delay:240ms">🍬</div>
+      <div class="burst-item" style="--bx:-130px;--by:-180px; animation-delay:270ms">⭐</div>
+      <div class="burst-item" style="--bx:20px;--by:-250px; animation-delay:300ms">💕</div>
+      <div class="burst-item" style="--bx:-170px;--by:-140px; animation-delay:340ms">🎉</div>
+      <div class="burst-item" style="--bx:110px;--by:-210px; animation-delay:380ms">🌟</div>
+    </div>
+
+    <!-- Raining Photos -->
+    <div class="photo-rain-container" id="photo-rain"></div>
+
+    <!-- Message Card -->
+    <div class="message-card" id="message-card">
+      <div class="score-result" id="final-score"></div>
+      <!-- EDIT: surprise message -->
+      <h2>Surprise! <span class="heart-emoji">💖</span></h2>
+      <p>
+        Psst... kakji nak kasih tau sesuatu hehehehe. 👀
+
+Nayyy itu luar biasaaaa bangetttt.
+Ngggaa lebayyyy — tapi benerannn, aslii no fekk fekk.
+
+Cara nya nayyy berjuang, cara nayyy tetep ceria terusss
+padahal kadang situasinya kadang bikin esmosi dikittt...
+itu yang bikin naylaaa tuh bedaaaa.
+
+Lucuuuu? Iya banget. Cantikkkk? Jelassss bangettttt.
+Tapi yang paling bikin kakji kagummmm
+adalah nayyy yang sebenernya  yang ceriaaa, yang hangattt, yang pedulii ama sesamaa, yang kamu bangett lahh pokoknyaa.
+
+Semoga sehat terus ya bububbbbbbbbb,
+semoga rejeki nya nambahh terusss
+karena dunia jauh lebih seru dan berwarnaaa karenaa ada kamu di dalamnyaaaa. 🌸
+
+ - asep_smrng0 dengan sepenuh hati 💕<br/><br/>
+        Kamu spesial banget, dan aku cuma mau bilang...<br/>
+        <strong>Terima kasih udah jadi kamu.</strong> 🌸
+
+      </p>
+    </div>
+  </div>
+
+  <!-- EDIT: background music (uncomment to enable) -->
+  <!-- <audio id="bg-music" loop autoplay src="music/bg.mp3"></audio> -->
+
+  <script>
+    // <!-- EDIT: Replace each URL in the PHOTOS array with your Google Photos direct image URLs -->
+    const PHOTOS = [
+      "https://photos.fife.usercontent.google.com/pw/AP1GczPbWw3fh4Kzc-lX0wS64rBhUhxbKbPGlV3veW0lEZxqcWcitZucbFlL=w704-h938-s-no?authuser=0",
+      "https://photos.fife.usercontent.google.com/pw/AP1GczP5m9EtzZDnqE_cMQNbsM43f1mVVI1cV7oPvxsmOTnAU7gxYGa7e4FJ=w704-h938-s-no?authuser=0",
+      "https://photos.fife.usercontent.google.com/pw/AP1GczM__mVSsmEsTlgx8mL-IaZ9GS5BOe5TQ0eFk55UG_FVlJPRT_7vbXiS=w654-h938-s-no?authuser=0",
+      "https://photos.fife.usercontent.google.com/pw/AP1GczOpAhgPGq042Q98T80Zr38ztq_zBUKPx_mbwZ9UjwvfXAcAgO3dBW6q=w535-h938-s-no?authuser=0",
+      "https://photos.fife.usercontent.google.com/pw/AP1GczN_D9BgSdeI3cFZnKcUYpKwHUxst__JDIiHcEfOZF7NmQsvN1qNN1mZ=w625-h938-s-no?authuser=0",
+    ];
+
+    // ===================== BLOB BACKGROUND =====================
+    const blobCanvas = document.getElementById('blob-canvas');
+    const bCtx = blobCanvas.getContext('2d');
+    let blobs = [];
+
+    function resizeBlobCanvas() {
+      blobCanvas.width = window.innerWidth;
+      blobCanvas.height = window.innerHeight;
+    }
+    resizeBlobCanvas();
+    window.addEventListener('resize', resizeBlobCanvas);
+
+    const blobColors = [
+      'rgba(255,154,158,.18)',
+      'rgba(254,207,239,.16)',
+      'rgba(255,236,210,.18)',
+      'rgba(252,182,159,.14)',
+      'rgba(199,125,255,.10)',
+      'rgba(255,217,61,.12)'
+    ];
+
+    for (let i = 0; i < 8; i++) {
+      blobs.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 220 + 100,
+        dx: (Math.random() - 0.5) * 0.5,
+        dy: (Math.random() - 0.5) * 0.5,
+        color: blobColors[i % blobColors.length]
+      });
+    }
+
+    function drawBlobs() {
+      bCtx.clearRect(0, 0, blobCanvas.width, blobCanvas.height);
+      blobs.forEach(b => {
+        b.x += b.dx; b.y += b.dy;
+        if (b.x < -b.r) b.x = blobCanvas.width + b.r;
+        if (b.x > blobCanvas.width + b.r) b.x = -b.r;
+        if (b.y < -b.r) b.y = blobCanvas.height + b.r;
+        if (b.y > blobCanvas.height + b.r) b.y = -b.r;
+        const g = bCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, b.color);
+        g.addColorStop(1, 'transparent');
+        bCtx.fillStyle = g;
+        bCtx.beginPath();
+        bCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        bCtx.fill();
+      });
+      requestAnimationFrame(drawBlobs);
+    }
+    drawBlobs();
+
+    // ===================== PHASE 1 SPARKLES =====================
+    const sparkleEmojis = ['✨','💫','⭐','🌟','💖','🦋','🌸','🎀'];
+    function spawnSparkles() {
+      const phase1 = document.getElementById('phase1');
+      for (let i = 0; i < 15; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle';
+        sp.textContent = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
+        sp.style.left = Math.random() * 100 + '%';
+        sp.style.fontSize = (Math.random() * 1.2 + 0.8) + 'rem';
+        sp.style.animationDuration = (Math.random() * 6 + 5) + 's';
+        sp.style.animationDelay = (Math.random() * 8) + 's';
+        phase1.appendChild(sp);
+      }
+    }
+    spawnSparkles();
+
+    // ===================== PHASE TRANSITIONS =====================
+    function goToPhase2() {
+      const p1 = document.getElementById('phase1');
+      const p2 = document.getElementById('phase2');
+      p1.classList.add('exit');
+      setTimeout(() => {
+        p1.classList.remove('active', 'exit');
+        p2.classList.add('active');
+        startGame();
+      }, 600);
+    }
+
+    function goToPhase3() {
+      const p2 = document.getElementById('phase2');
+      const p3 = document.getElementById('phase3');
+      p2.classList.add('exit');
+      setTimeout(() => {
+        p2.classList.remove('active', 'exit');
+        p3.classList.add('active');
+        startPhase3();
+      }, 600);
+    }
+
+    // ===================== PHASE 2 — FOOD CLICKER GAME =====================
+    const foodEmojis = ['🍕','🍰','🧋','🍣','🍜','🍩','🍓','🍦','🌮','🧇'];
+    let score = 0;
+    let timeLeft = 20;
+    let gameTimer = null;
+    let spawnTimer = null;
+
+    function startGame() {
+      score = 0;
+      timeLeft = 20;
+      updateDisplay();
+      gameTimer = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+        if (timeLeft <= 5) {
+          document.getElementById('timer').classList.add('urgent');
+        }
+        if (timeLeft <= 0) {
+          clearInterval(gameTimer);
+          clearInterval(spawnTimer);
+          setTimeout(goToPhase3, 800);
+        }
+      }, 1000);
+      spawnTimer = setInterval(spawnFood, 800);
+      spawnFood(); spawnFood(); spawnFood();
+    }
+
+    function updateDisplay() {
+      document.getElementById('timer').textContent = '⏱ ' + timeLeft;
+      document.getElementById('score').textContent = '⭐ ' + score;
+    }
+
+    function spawnFood() {
+      if (timeLeft <= 0) return;
+      const area = document.getElementById('food-area');
+      const emoji = document.createElement('div');
+      emoji.className = 'food-emoji';
+      emoji.textContent = foodEmojis[Math.floor(Math.random() * foodEmojis.length)];
+
+      const maxX = window.innerWidth - 60;
+      const maxY = window.innerHeight - 120;
+      emoji.style.left = (Math.random() * maxX + 10) + 'px';
+      emoji.style.top = (Math.random() * (maxY - 100) + 100) + 'px';
+
+      emoji.addEventListener('click', (e) => {
+        if (emoji.classList.contains('popped')) return;
+        emoji.classList.add('popped');
+        score++;
+        updateDisplay();
+        const popup = document.createElement('div');
+        popup.className = 'score-popup';
+        popup.textContent = '+1';
+        popup.style.left = e.clientX + 'px';
+        popup.style.top = e.clientY + 'px';
+        document.getElementById('phase2').appendChild(popup);
+        setTimeout(() => popup.remove(), 800);
+        setTimeout(() => emoji.remove(), 350);
+      });
+
+      setTimeout(() => {
+        if (!emoji.classList.contains('popped') && emoji.parentNode) {
+          emoji.style.transition = 'opacity 0.3s, transform 0.3s';
+          emoji.style.opacity = '0';
+          emoji.style.transform = 'scale(0.5)';
+          setTimeout(() => emoji.remove(), 300);
+        }
+      }, 3500);
+
+      area.appendChild(emoji);
+    }
+
+    // ===================== PHASE 3 — SURPRISE REVEAL =====================
+    function startPhase3() {
+      document.getElementById('final-score').textContent = 'Skor makananmu: ' + score + ' 🎯';
+
+      const giftBox = document.getElementById('gift-box-wrapper');
+
+      // 1) Confetti burst
+      launchConfetti();
+
+      // Step 1 (0s): Gift box bounce in
+      giftBox.classList.add('bounce-in');
+
+      // Step 2 (1s): Wiggle/shake
+      setTimeout(() => {
+        giftBox.classList.add('wiggle');
+      }, 1000);
+
+      // Step 3 (1.8s): Lid flies off
+      setTimeout(() => {
+        giftBox.classList.add('open');
+      }, 1800);
+
+      // Step 4 (2s): Items burst out
+      setTimeout(() => {
+        const items = giftBox.querySelectorAll('.burst-item');
+        items.forEach(item => item.classList.add('go'));
+      }, 2000);
+
+      // Step 5 (2.5s): Gift box shrinks away
+      setTimeout(() => {
+        giftBox.classList.add('shrink');
+      }, 2500);
+
+      // Step 6 (3s): Raining photos begin
+      setTimeout(() => {
+        giftBox.style.display = 'none';
+        createRainingPhotos();
+        document.getElementById('photo-rain').classList.add('visible');
+
+        // Step 7 (3.5s): Message card fades in
+        setTimeout(() => {
+          document.getElementById('message-card').classList.add('visible');
+        }, 500);
+      }, 3000);
+    }
+
+    // ===================== CONFETTI =====================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const confettiColors = ['#FF6B9D','#C77DFF','#6EC6FF','#FFD93D','#6EF0A5','#FF6B35','#FF4D6D','#FECFEF','#FCB69F'];
+      const pieces = [];
+
+      for (let i = 0; i < 200; i++) {
+        pieces.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 18,
+          vy: Math.random() * -18 - 4,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 6 + 3,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          rot: Math.random() * 360,
+          rotV: (Math.random() - 0.5) * 12,
+          gravity: 0.25 + Math.random() * 0.15,
+          opacity: 1
+        });
+      }
+
+      let confettiFrame;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        pieces.forEach(p => {
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.rotV;
+          p.vx *= 0.99;
+          if (p.y > canvas.height + 50) {
+            p.opacity -= 0.02;
+          }
+          if (p.opacity > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.opacity);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          }
+        });
+        if (alive) {
+          confettiFrame = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateConfetti();
+
+      setTimeout(() => {
+        for (let i = 0; i < 120; i++) {
+          pieces.push({
+            x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+            y: canvas.height * 0.4,
+            vx: (Math.random() - 0.5) * 22,
+            vy: Math.random() * -16 - 2,
+            w: Math.random() * 10 + 4,
+            h: Math.random() * 6 + 3,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            rot: Math.random() * 360,
+            rotV: (Math.random() - 0.5) * 14,
+            gravity: 0.22 + Math.random() * 0.12,
+            opacity: 1
+          });
+        }
+      }, 400);
+    }
+
+    // ===================== RAINING PHOTOS =====================
+    function createRainingPhotos() {
+      const container = document.getElementById('photo-rain');
+      const count = window.innerWidth < 600 ? 8 : 14;
+
+      for (let i = 0; i < count; i++) {
+        const img = document.createElement('img');
+        const src = PHOTOS[Math.floor(Math.random() * PHOTOS.length)];
+        img.src = src;
+        img.alt = 'Photo';
+        img.className = 'falling-photo';
+        img.loading = 'lazy';
+
+        const leftPos = (i / count) * 90 + Math.random() * 8;
+        img.style.left = leftPos + '%';
+
+        const duration = Math.random() * 6 + 8;
+        const delay = Math.random() * 8;
+        const rotStart = (Math.random() - 0.5) * 30;
+        const rotEnd = (Math.random() - 0.5) * 50;
+
+        img.style.setProperty('--rot-start', rotStart + 'deg');
+        img.style.setProperty('--rot-end', rotEnd + 'deg');
+        img.style.animationDuration = duration + 's';
+        img.style.animationDelay = delay + 's';
+
+        img.onerror = function() {
+          const div = document.createElement('div');
+          div.className = 'falling-photo';
+          div.textContent = '💖';
+          div.style.left = this.style.left;
+          div.style.setProperty('--rot-start', this.style.getPropertyValue('--rot-start'));
+          div.style.setProperty('--rot-end', this.style.getPropertyValue('--rot-end'));
+          div.style.animationDuration = this.style.animationDuration;
+          div.style.animationDelay = this.style.animationDelay;
+          div.style.display = 'flex';
+          div.style.alignItems = 'center';
+          div.style.justifyContent = 'center';
+          div.style.background = 'linear-gradient(135deg, rgba(255,107,157,.15), rgba(199,125,255,.15))';
+          div.style.border = '2px solid rgba(255,150,180,.4)';
+          div.style.fontSize = 'clamp(1.5rem, 4vw, 2.5rem)';
+          this.replaceWith(div);
+        };
+
+        container.appendChild(img);
+      }
+    }
+  </script>
+</body>
+</html>
